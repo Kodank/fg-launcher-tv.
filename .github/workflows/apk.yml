@@ -1,0 +1,22 @@
+name: Publicar APK verificado
+on:
+  push:
+    branches: [main]
+    paths: ['partes/**']
+permissions:
+  contents: write
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reunir e verificar o APK
+        run: |
+          cat partes/0 partes/1 partes/2 > FG18TV.apk
+          echo '591427680ab8af85429cb05c36fd09f0a67d2e3380eb5f55a2ad1d1ddf8da49a  FG18TV.apk' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add FG18TV.apk
+          git rm -r partes
+          git commit -m 'Publicar FG18TV.apk verificado e remover partes temporárias'
+          git push origin HEAD:main
